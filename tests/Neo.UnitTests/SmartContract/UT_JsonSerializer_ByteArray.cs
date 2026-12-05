@@ -128,6 +128,26 @@ namespace Neo.UnitTests.SmartContract
         }
 
         [TestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void SerializeToByteArray_PreservesNestedPropertyOrder(bool rejectCycles)
+        {
+            var root = new Array
+            {
+                new Map
+                {
+                    ["items"] = new Array { new Map { ["name"] = (ByteString)"book" }, StackItem.Null },
+                    ["active"] = StackItem.True
+                },
+                new Array()
+            };
+
+            var actual = JsonSerializer.SerializeToByteArray(root, 256, rejectCycles);
+
+            Assert.AreSequenceEqual("""[{"items":[{"name":"book"},null],"active":true},[]]"""u8.ToArray(), actual);
+        }
+
+        [TestMethod]
         public void SerializeToByteArray_IntegerTooLarge_Throws()
         {
             var huge = new Integer(BigInteger.Parse("9007199254740993")); // > MAX_SAFE_INTEGER

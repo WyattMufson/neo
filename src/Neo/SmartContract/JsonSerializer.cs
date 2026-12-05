@@ -31,6 +31,11 @@ namespace Neo.SmartContract
     /// </summary>
     public static class JsonSerializer
     {
+        // Reuse the boxed traversal tokens when pushing them onto the object stack.
+        private static readonly object EndArrayMarker = JsonTokenType.EndArray;
+        private static readonly object EndObjectMarker = JsonTokenType.EndObject;
+        private static readonly object PropertyNameMarker = JsonTokenType.PropertyName;
+
         /// <summary>
         /// Serializes a <see cref="StackItem"/> to a <see cref="JToken"/>.
         /// </summary>
@@ -113,7 +118,7 @@ namespace Neo.SmartContract
                             throw new NotSupportedException("Cyclic compound references cannot be serialized to JSON.");
                         writer.WriteStartArray();
                         if (activePath is not null) stack.Push(array);
-                        stack.Push(JsonTokenType.EndArray);
+                        stack.Push(EndArrayMarker);
                         for (int i = array.Count - 1; i >= 0; i--)
                             stack.Push(array[i]);
                         break;
@@ -140,13 +145,13 @@ namespace Neo.SmartContract
                             throw new NotSupportedException("Cyclic compound references cannot be serialized to JSON.");
                         writer.WriteStartObject();
                         if (activePath is not null) stack.Push(map);
-                        stack.Push(JsonTokenType.EndObject);
+                        stack.Push(EndObjectMarker);
                         foreach (var pair in map.Reverse())
                         {
                             if (!(pair.Key is ByteString)) throw new FormatException("Key is not a ByteString");
                             stack.Push(pair.Value);
                             stack.Push(pair.Key);
-                            stack.Push(JsonTokenType.PropertyName);
+                            stack.Push(PropertyNameMarker);
                         }
                         break;
                     case JsonTokenType.EndObject:
