@@ -77,6 +77,20 @@ namespace Neo.Json.UnitTests
         }
 
         [TestMethod]
+        public void TestEqualityOperatorsWithNull()
+        {
+            JBoolean missing = null;
+            JBoolean otherMissing = null;
+
+            Assert.IsFalse(jTrue == missing);
+            Assert.IsFalse(missing == jTrue);
+            Assert.IsTrue(jTrue != missing);
+            Assert.IsTrue(missing != jTrue);
+            Assert.IsTrue(missing == otherMissing);
+            Assert.IsFalse(missing != otherMissing);
+        }
+
+        [TestMethod]
         public void TestEqual()
         {
             Assert.IsTrue(jTrue.Equals(new JBoolean(true)));
