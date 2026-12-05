@@ -23,8 +23,16 @@ namespace Neo.Json
 
         public void CopyTo(JToken?[] array, int arrayIndex)
         {
-            for (var i = 0; i < Count && i + arrayIndex < array.Length; i++)
-                array[i + arrayIndex] = Children[i];
+            ArgumentNullException.ThrowIfNull(array);
+            ArgumentOutOfRangeException.ThrowIfNegative(arrayIndex);
+
+            var children = Children;
+            var count = children.Count;
+            if (count > array.Length - arrayIndex)
+                throw new ArgumentException("Destination array does not have enough space.", nameof(array));
+
+            for (var i = 0; i < count; i++)
+                array[arrayIndex + i] = children[i];
         }
     }
 }

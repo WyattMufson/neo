@@ -157,6 +157,31 @@ namespace Neo.Json.UnitTests
         }
 
         [TestMethod]
+        public void TestCopyToInsufficientSpaceLeavesDestinationUntouched()
+        {
+            ICollection<JToken> source = new JArray(alice, bob);
+            JToken[] destination = [null, bob];
+
+            Assert.ThrowsExactly<ArgumentException>(() => source.CopyTo(destination, 1));
+            Assert.IsNull(destination[0]);
+            Assert.AreSame(bob, destination[1]);
+        }
+
+        [TestMethod]
+        public void TestCopyToValidatesArgumentsForEmptyArray()
+        {
+            ICollection<JToken> source = new JArray();
+            JToken[] destination = [alice];
+
+            Assert.ThrowsExactly<ArgumentNullException>(() => source.CopyTo(null, 0));
+            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => source.CopyTo(destination, -1));
+            Assert.ThrowsExactly<ArgumentException>(() => source.CopyTo(destination, 2));
+
+            source.CopyTo(destination, destination.Length);
+            Assert.AreSame(alice, destination[0]);
+        }
+
+        [TestMethod]
         public void TestInsert()
         {
             var jArray = new JArray
