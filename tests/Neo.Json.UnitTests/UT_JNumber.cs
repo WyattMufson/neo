@@ -94,7 +94,9 @@ namespace Neo.Json.UnitTests
             Assert.IsFalse(jnum.Equals(null));
             var x = jnum;
             Assert.IsTrue(jnum.Equals(x));
-            Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = jnum.Equals(new BigInteger(1)));
+            Assert.IsFalse(jnum.Equals(new BigInteger(1)));
+            Assert.IsFalse(jnum.Equals(double.NaN));
+            Assert.IsFalse(jnum.Equals(double.PositiveInfinity));
         }
     }
 }

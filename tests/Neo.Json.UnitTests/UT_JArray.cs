@@ -131,6 +131,19 @@ namespace Neo.Json.UnitTests
         }
 
         [TestMethod]
+        public void TestSearchAndRemoveWithMixedTokenTypes()
+        {
+            JArray tokens = [new JNumber(1), new JString("label")];
+            JString label = new("label");
+
+            Assert.IsTrue(tokens.Contains(label));
+            Assert.AreEqual(1, tokens.IndexOf(label));
+            Assert.IsTrue(tokens.Remove(label));
+            Assert.IsFalse(tokens.Contains(label));
+            Assert.HasCount(1, tokens);
+        }
+
+        [TestMethod]
         public void TestCopyTo()
         {
             var jArray = new JArray

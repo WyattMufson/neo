@@ -138,26 +138,25 @@ namespace Neo.Json
 
         public override bool Equals(object? obj)
         {
-            if (obj is null) return false;
             if (ReferenceEquals(this, obj)) return true;
 
-            var other = obj switch
+            double? other = obj switch
             {
-                JNumber jNumber => jNumber,
-                uint u => new JNumber(u),
-                int i => new JNumber(i),
-                ulong ul => new JNumber(ul),
-                long l => new JNumber(l),
-                byte b => new JNumber(b),
-                sbyte sb => new JNumber(sb),
-                short s => new JNumber(s),
-                ushort us => new JNumber(us),
-                decimal d => new JNumber((double)d),
-                float f => new JNumber(f),
-                double d => new JNumber(d),
-                _ => throw new ArgumentOutOfRangeException(nameof(obj), obj, null)
+                JNumber number => number.Value,
+                uint u => u,
+                int i => i,
+                ulong ul => ul,
+                long l => l,
+                byte b => b,
+                sbyte sb => sb,
+                short s => s,
+                ushort us => us,
+                decimal d => (double)d,
+                float f => f,
+                double d => d,
+                _ => null
             };
-            return other == this;
+            return other.HasValue && Value.Equals(other.Value);
         }
 
         public override int GetHashCode()
